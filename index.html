@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101d30">
+  <title>Paymint — Digital Wallet</title>
+  <link rel="stylesheet" href="paymint_style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="paymint_script.js" defer></script>
+</head>
+<body>
+  <!-- Sign in / Create account screen -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-brand-panel">
+      <a class="brand brand-light" href="#" aria-label="Paymint home">
+        <img class="brand-logo-mark" src="paymint_logo.png" alt="" aria-hidden="true">
+        <span class="brand-wordmark"><span class="brand-pay">Pay</span><span class="brand-mint">mint</span></span>
+      </a>
+
+      <div class="brand-message">
+        <p class="eyebrow">YOUR MONEY, IN MOTION</p>
+        <h1>One wallet.<br><span>More possibilities.</span></h1>
+        <p class="brand-description">Everything you need, all in one wallet. Keep track of your balance, send money with ease, and stay updated on your transactions.</p>
+        <div class="brand-points">
+          <span>Clear activity records</span>
+          <span>PIN-confirmed actions</span>
+          <span>Simple wallet management</span>
+        </div>
+      </div>
+      <p class="brand-footer">Your money, your way. Welcome to Paymint.</p>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle" class="muted">Sign in to continue to your Paymint wallet.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab active" id="loginTab" type="button">Log in</button>
+          <button class="auth-tab" id="registerTab" type="button">Create account</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label for="loginEmail">Email or wallet ID</label>
+          <input id="loginEmail" type="text" autocomplete="username" placeholder="you@example.com" required>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <p id="loginError" class="form-message error" aria-live="polite"></p>
+          <button class="button button-dark full-width" type="submit">Log in to wallet <span aria-hidden="true">→</span></button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+          <label for="registerName">Full name</label>
+          <input id="registerName" type="text" maxlength="50" autocomplete="name" placeholder="Your full name" required>
+          <label for="registerEmail">Email address</label>
+          <input id="registerEmail" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com" required>
+          <label for="registerPassword">Password</label>
+          <input id="registerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+          <label for="registerPin">Transaction PIN (4–6 digits)</label>
+          <input id="registerPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" placeholder="Create a 4–6 digit PIN" required>
+          <p id="registerError" class="form-message error" aria-live="polite"></p>
+          <button class="button button-dark full-width" type="submit">Create my wallet <span aria-hidden="true">→</span></button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Main wallet application -->
+  <section id="appScreen" class="app-screen hidden">
+    <aside class="sidebar">
+      <a class="brand brand-light sidebar-brand" href="#overview" aria-label="Paymint overview">
+        <img class="brand-logo-mark" src="paymint_logo.png" alt="" aria-hidden="true">
+        <span class="brand-wordmark"><span class="brand-pay">Pay</span><span class="brand-mint">mint</span></span>
+      </a>
+
+      <p class="nav-heading">WALLET</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-link" data-page="send"><span class="nav-icon">↗</span>Send money</button>
+        <button class="nav-link" data-page="cashin"><span class="nav-icon">＋</span>Cash in</button>
+        <button class="nav-link" data-page="cashout"><span class="nav-icon">↙</span>Cash out</button>
+        <button class="nav-link" data-page="receive"><span class="nav-icon">⇩</span>Receive</button>
+        <button class="nav-link" data-page="transactions"><span class="nav-icon">▤</span>Transactions</button>
+        <button class="nav-link" data-page="profile"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help"><span class="help-dot"></span><div><strong>Account center</strong><small>Manage your wallet</small></div></div>
+        <button id="logoutButton" class="logout-button"><span>↪</span> Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="topbar-label">YOUR DIGITAL WALLET</p>
+          <h2 id="pageHeading">Overview</h2>
+        </div>
+        <button class="profile-chip" data-page="profile" aria-label="Open profile">
+          <span id="headerAvatar" class="avatar">P</span>
+          <span class="profile-chip-text"><strong id="headerName">Paymint Member</strong><small>Personal account</small></span>
+          <span class="chevron">⌄</span>
+        </button>
+      </header>
+
+      <!-- Overview -->
+      <section id="page-overview" class="page active">
+        <div class="welcome-row">
+          <div><p class="muted small-text" id="welcomeDate">YOUR ACCOUNT</p><h1>Good day, <span id="welcomeName">Alex</span>.</h1><p class="muted">Here is what is happening with your wallet.</p></div>
+          <span id="accountStatus" class="status-pill unverified">● Unverified</span>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="balance-card">
+            <div class="balance-card-top"><span>AVAILABLE BALANCE</span><span class="balance-card-icon">₱</span></div>
+            <p id="balanceAmount" class="balance-amount">₱0.00</p>
+            <div class="balance-card-bottom"><span>Wallet ID</span><strong id="walletIdText">—</strong></div>
+            <div class="balance-decoration decoration-one"></div><div class="balance-decoration decoration-two"></div>
+          </article>
+          <article class="account-card">
+            <div class="card-heading"><div><p class="muted small-text">ACCOUNT DETAILS</p><h3>My Paymint</h3></div><span class="account-icon">◈</span></div>
+            <div class="account-detail"><span>Account holder</span><strong id="accountHolder">—</strong></div>
+            <div class="account-detail"><span>Wallet ID</span><strong id="accountWalletId">—</strong></div>
+            <div class="account-detail"><span>Account status</span><strong id="accountStatusText">Unverified</strong></div>
+          </article>
+        </div>
+
+        <!-- Virtual card preview with hidden details by default. -->
+        <section class="payment-card-section">
+          <div class="section-heading">
+            <div><p class="muted small-text">PAYMINT CARD</p><h3>My virtual card</h3></div>
+            <span class="card-status">Preview</span>
+          </div>
+          <article class="payment-card" aria-label="Paymint virtual card preview">
+            <div class="payment-card-top">
+              <div class="payment-brand"><img class="brand-logo-mark card-brand-mark" src="paymint_logo.png" alt="" aria-hidden="true"><strong class="brand-wordmark"><span class="brand-pay">Pay</span><span class="brand-mint">mint</span></strong></div>
+              <button id="toggleCardDetails" class="card-eye" type="button" aria-label="Show card details" aria-pressed="false" title="Show or hide card details">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m4 4 16 16"/></svg>
+              </button>
+            </div>
+            <div class="card-chip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="card-number-wrap">
+              <span class="card-caption">CARD NUMBER</span>
+              <strong id="virtualCardNumber" class="card-number" aria-live="polite">•••• •••• •••• 2584</strong>
+            </div>
+            <div class="payment-card-bottom">
+              <div><span class="card-caption">CARD HOLDER</span><strong id="virtualCardHolder">YOUR NAME</strong></div>
+              <div><span class="card-caption">VALID THRU</span><strong id="virtualCardExpiry">••/••</strong></div>
+              <div><span class="card-caption">CVV</span><strong id="virtualCardCvv">•••</strong></div>
+              <strong class="visa-wordmark" aria-label="Visa">VISA</strong>
+            </div>
+          </article>
+          <p class="card-footnote">Virtual card preview · Card details are not connected to a payment network.</p>
+        </section>
+
+        <section class="quick-actions-section">
+          <div class="section-heading"><div><p class="muted small-text">WALLET TOOLS</p><h3>Quick actions</h3></div></div>
+          <div class="quick-actions">
+            <button class="quick-action" data-page="send"><span class="quick-icon mint-icon">↗</span><strong>Send money</strong><small>Transfer to a person</small></button>
+            <button class="quick-action" data-page="cashin"><span class="quick-icon blue-icon">＋</span><strong>Cash in</strong><small>Add funds to wallet</small></button>
+            <button class="quick-action" data-page="cashout"><span class="quick-icon peach-icon">↙</span><strong>Cash out</strong><small>Withdraw your funds</small></button>
+            <button class="quick-action" data-page="receive"><span class="quick-icon purple-icon">⇩</span><strong>Receive</strong><small>Share wallet details</small></button>
+          </div>
+        </section>
+
+        <section class="activity-section">
+          <div class="section-heading"><div><p class="muted small-text">YOUR MONEY MOVEMENT</p><h3>Recent activity</h3></div><button class="text-button" data-page="transactions">View all transactions →</button></div>
+          <div id="recentTransactions" class="transaction-list"></div>
+        </section>
+      </section>
+
+      <!-- Send money -->
+      <section id="page-send" class="page">
+        <div class="page-intro"><p class="muted">TRANSFER FUNDS</p><h1>Send money</h1><p>Send funds to another Paymint account.</p></div>
+        <div class="form-card narrow-card">
+          <form id="sendForm" class="wallet-form">
+            <label for="recipientInput">Recipient email, name, or wallet ID</label>
+            <input id="recipientInput" type="text" placeholder="Search Paymint recipient" autocomplete="off" required>
+            <div id="recipientResult" class="recipient-result hidden" aria-live="polite"></div>
+            <button id="scanQrButton" class="button button-light qr-scan-button" type="button">Scan recipient QR code</button>
+            <div id="qrScannerBox" class="qr-scanner-box hidden"></div>
+            <label for="sendAmount">Amount (PHP)</label>
+            <div class="amount-input"><span>₱</span><input id="sendAmount" type="number" min="0.01" max="50000" step="0.01" placeholder="0.00" required></div>
+            <p class="field-hint">Minimum ₱1.00 · Maximum ₱50,000.00 per transfer</p>
+            <label for="sendNote">Note (optional)</label>
+            <input id="sendNote" type="text" maxlength="60" placeholder="What's this for?">
+            <p id="sendError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Review transfer <span>→</span></button>
+          </form>
+          <div class="form-info"><span>ⓘ</span><p>Check the recipient's name and wallet ID carefully before confirming your transfer.</p></div>
+        </div>
+      </section>
+
+      <!-- Cash in -->
+      <section id="page-cashin" class="page">
+        <div class="page-intro"><p class="muted">ADD MONEY</p><h1>Cash in</h1><p>Add money to your Paymint wallet.</p></div>
+        <div class="form-card narrow-card">
+          <form id="cashInForm" class="wallet-form">
+            <label for="cashInChannel">Cash-in method</label>
+            <select id="cashInChannel" required><option value="Bank transfer">Bank transfer</option><option value="Debit card">Debit card</option><option value="Over-the-counter partner">Over-the-counter partner</option></select>
+            <label for="cashInAmount">Amount (PHP)</label>
+            <div class="amount-input"><span>₱</span><input id="cashInAmount" type="number" min="0.01" max="50000" step="0.01" placeholder="0.00" required></div>
+            <div class="fee-summary"><span>Processing fee</span><strong>₱0.00</strong><span>You will receive</span><strong id="cashInNet">₱0.00</strong></div>
+            <p id="cashInError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Review cash in <span>→</span></button>
+          </form>
+          <div class="form-info"><span>ⓘ</span><p>Review your selected method and amount before confirming your top-up.</p></div>
+        </div>
+      </section>
+
+      <!-- Cash out -->
+      <section id="page-cashout" class="page">
+        <div class="page-intro"><p class="muted">WITHDRAW FUNDS</p><h1>Cash out</h1><p>Move money from your Paymint wallet to a withdrawal channel.</p></div>
+        <div class="form-card narrow-card">
+          <form id="cashOutForm" class="wallet-form">
+            <label for="cashOutChannel">Withdrawal method</label>
+            <select id="cashOutChannel" required><option value="Bank account">Bank account</option><option value="E-wallet partner">E-wallet partner</option><option value="Over-the-counter partner">Over-the-counter partner</option></select>
+            <label for="cashOutAmount">Amount (PHP)</label>
+            <div class="amount-input"><span>₱</span><input id="cashOutAmount" type="number" min="0.01" max="50000" step="0.01" placeholder="0.00" required></div>
+            <div class="fee-summary"><span>Estimated fee (1%, minimum ₱1.00)</span><strong id="cashOutFee">₱0.00</strong><span>Total deduction</span><strong id="cashOutTotal">₱0.00</strong></div>
+            <p class="field-hint">A 1% service fee applies. Maximum ₱50,000.00.</p>
+            <p id="cashOutError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Review cash out <span>→</span></button>
+          </form>
+          <div class="form-info"><span>ⓘ</span><p>Cash-out requests are recorded as Pending to represent processing time.</p></div>
+        </div>
+      </section>
+
+      <!-- Receive -->
+      <section id="page-receive" class="page">
+        <div class="page-intro"><p class="muted">GET PAID</p><h1>Receive money</h1><p>Share your Paymint details so another user can send you money.</p></div>
+        <div class="receive-layout">
+          <div class="receive-card">
+            <div class="receive-card-brand"><img class="brand-logo-mark small-mark" src="paymint_logo.png" alt="" aria-hidden="true"><strong class="brand-wordmark"><span class="brand-pay">Pay</span><span class="brand-mint">mint</span></strong></div>
+            <div class="receive-avatar" id="receiveAvatar">A</div>
+            <p class="muted small-text">PAYMENT REQUEST FOR</p>
+            <h2 id="receiveName">Your name</h2>
+            <p id="receiveEmail" class="muted"> </p>
+            <div class="receive-wallet-id"><span>WALLET ID</span><strong id="receiveWalletId">—</strong></div>
+            <p class="receive-caption">Share these details with the person sending you money.</p>
+          </div>
+          <div class="receive-side-card">
+            <span class="quick-icon mint-icon">⇧</span>
+            <h3>Your wallet, ready to receive.</h3>
+            <p>Copy your wallet details and share them with another Paymint user. They can find you using your wallet ID or email address.</p>
+            <button id="copyWalletButton" class="button button-dark full-width" type="button">Copy payment details</button>
+            <p id="copyMessage" class="form-message success" aria-live="polite"></p>
+            <div class="qr-divider"></div>
+            <h3 class="qr-heading">Your payment QR code</h3>
+            <p class="qr-description">Let someone scan this code to read your Paymint wallet ID.</p>
+            <div id="receiveQrCode" class="qr-code-box" aria-label="Your Paymint wallet QR code"></div>
+            <strong id="receiveQrValue" class="qr-wallet-value">—</strong>
+            <button id="downloadQrButton" class="button button-light full-width" type="button">Download QR code</button>
+            <p class="qr-footnote">This QR code identifies your wallet. It does not transfer money by itself.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transactions -->
+      <section id="page-transactions" class="page">
+        <div class="page-intro"><p class="muted">WALLET RECORDS</p><h1>Transactions</h1><p>Review and search your wallet activity.</p></div>
+        <div class="filters-card">
+          <div class="filter-field"><label for="transactionSearch">Search</label><input id="transactionSearch" type="search" placeholder="Search name or reference ID"></div>
+          <div class="filter-field"><label for="typeFilter">Type</label><select id="typeFilter"><option value="all">All types</option><option value="Cash In">Cash In</option><option value="Send">Send</option><option value="Receive">Receive</option><option value="Cash Out">Cash Out</option></select></div>
+          <div class="filter-field"><label for="statusFilter">Status</label><select id="statusFilter"><option value="all">All statuses</option><option value="Completed">Completed</option><option value="Pending">Pending</option><option value="Failed">Failed</option></select></div>
+          <div class="filter-field"><label for="transactionDate">Date</label><input id="transactionDate" type="date" aria-label="Filter transactions by date"></div>
+        </div>
+        <div id="allTransactions" class="transaction-list transaction-list-card"></div>
+      </section>
+
+      <!-- Profile -->
+      <section id="page-profile" class="page">
+        <div class="page-intro"><p class="muted">ACCOUNT SETTINGS</p><h1>Settings</h1><p>Manage your profile, password, and transaction PIN.</p></div>
+        <div class="form-card narrow-card">
+          <div class="profile-summary"><span class="large-avatar" id="profileAvatar">P</span><div><h3 id="profileDisplayName">Your name</h3><p class="muted" id="profileEmail"></p></div></div>
+          <form id="profileForm" class="wallet-form">
+            <label for="profileName">Display name</label><input id="profileName" type="text" maxlength="50" required>
+            <label for="profileContact">Mobile / contact handle</label><input id="profileContact" type="text" maxlength="40" placeholder="09XXXXXXXXX or @username">
+            <div class="account-detail profile-status"><span>Account status</span><strong id="profileStatus">Unverified</strong></div>
+            <p id="profileError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Save changes</button>
+          </form>
+        </div>
+
+        <div class="form-card narrow-card settings-security-card">
+          <div class="settings-section-title"><h3>Change password</h3><p class="muted">Confirm your current password before choosing a new one.</p></div>
+          <form id="passwordForm" class="wallet-form">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" type="password" autocomplete="current-password" required>
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+            <label for="confirmNewPassword">Confirm new password</label>
+            <input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required>
+            <p id="passwordError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Update password</button>
+          </form>
+        </div>
+
+        <div class="form-card narrow-card settings-security-card">
+          <div class="settings-section-title"><h3>Change transaction PIN</h3><p class="muted">Your 4–6 digit PIN is required to cash in, cash out, and send money.</p></div>
+          <form id="pinForm" class="wallet-form">
+            <label for="currentPin">Current transaction PIN</label>
+            <input id="currentPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" autocomplete="off" required>
+            <label for="newPin">New transaction PIN</label>
+            <input id="newPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" autocomplete="off" placeholder="4–6 digits" required>
+            <label for="confirmNewPin">Confirm new PIN</label>
+            <input id="confirmNewPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" autocomplete="off" required>
+            <p id="pinSettingsError" class="form-message error" aria-live="polite"></p>
+            <button class="button button-dark full-width" type="submit">Update transaction PIN</button>
+          </form>
+        </div>
+        <p class="settings-security-note">For this school project, Paymint is a simulated wallet. It does not connect to banks, cards, or real payment networks.</p>
+        <button id="profileLogoutButton" class="button button-light narrow-card full-width" type="button" style="margin-top:10px">Log out</button>
+      </section>
+    </main>
+  </section>
+
+  <!-- Review / PIN / receipt modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="closeModalButton" class="modal-close" type="button" aria-label="Close dialog">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
